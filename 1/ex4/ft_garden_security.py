@@ -51,7 +51,8 @@ class Plant:
     def set_height(self, height: float) -> bool:
         if height < 0:
             print(
-                f"{self._plant.capitalize()}: Error, height cannot be negative",
+                f"{self._plant.capitalize()}: "
+                "Error, height cannot be negative",
                 file=stderr,
             )
             return True

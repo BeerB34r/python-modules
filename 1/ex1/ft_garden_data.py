@@ -8,7 +8,10 @@ class Plant:
         self._age = age
 
     def __str__(self) -> str:
-        return f"{self._plant.capitalize()}: {self._height}cm, {self._age} days old"
+        return (
+            f"{self._plant.capitalize()}: {self._height}cm, "
+            f"{self._age} days old"
+        )
 
     def show(self) -> None:
         print(self)
