@@ -13,6 +13,9 @@ class Plant:
             f"{self._age} days old"
         )
 
+    def __repr__(self) -> str:
+        return str(self)
+
     def show(self) -> None:
         print(self)
 
@@ -25,6 +28,7 @@ def main() -> None:
     ]
     for plant in garden:
         print(plant)
+    print(garden)
 
 
 if __name__ == "__main__":

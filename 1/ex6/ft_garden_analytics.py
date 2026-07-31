@@ -4,8 +4,17 @@ from enum import Enum
 from sys import stderr
 
 
+class IO:
+    from typing import TypeVar
+
+    T = TypeVar("T")
+
+    def __class_getitem__(cls, key: T) -> T:
+        return key
+
+
 class Plant:
-    class StatisticsManager:
+    class _StatisticsManager:
         def __init__(self) -> None:
             self.__grow_count = 0
             self.__age_count = 0
@@ -30,7 +39,7 @@ class Plant:
     def __init__(
         self, plant: str, height: float, age: int, delta: float = 0.1
     ) -> None:
-        self._stats = self.StatisticsManager()
+        self._stats = self._StatisticsManager()
         self._plant = plant
         if self.set_height(height):
             raise ValueError(f"Negative height disallowed ({height})")
@@ -56,11 +65,11 @@ class Plant:
             f"{round(self._height, 3)}cm, {self._age} days old"
         )
 
-    def display_stats(self) -> None:
+    def display_stats(self) -> IO[None]:
         print(self._stats)
 
     @use_stat("show")
-    def show(self) -> None:
+    def show(self) -> IO[None]:
         print(self)
 
     @use_stat("grow")
@@ -80,7 +89,7 @@ class Plant:
     def get_age(self) -> int:
         return self._age
 
-    def set_age(self, age: int) -> bool | bool:
+    def set_age(self, age: int) -> bool:
         if age < 0:
             print(
                 f"{self._plant.capitalize()}: Error, age cannot be negative",
@@ -91,7 +100,7 @@ class Plant:
             self._age = age
             return False
 
-    def set_height(self, height: float) -> bool | bool:
+    def set_height(self, height: float) -> bool:
         if height < 0:
             print(
                 f"{self._plant.capitalize()}: "
@@ -104,8 +113,8 @@ class Plant:
             return False
 
     @staticmethod
-    def is_year_old(age: int) -> bool:
-        return True if age >= 365 else False
+    def is_year(days: int) -> bool:
+        return True if days >= 365 else False
 
     @classmethod
     def new(cls) -> "Plant":
@@ -147,7 +156,7 @@ class Flower(Plant):
 
 
 class Tree(Plant):
-    class StatisticsManager(Plant.StatisticsManager):
+    class _StatisticsManager(Plant._StatisticsManager):
         def __init__(self) -> None:
             super().__init__()
             self.__shade_count = 0
@@ -185,7 +194,7 @@ class Tree(Plant):
         self._trunk_diameter += self._trunk_delta
 
     @Plant.use_stat("shade")
-    def produce_shade(self) -> None:
+    def produce_shade(self) -> IO[None]:
         print(
             f"Tree {self._plant} now produces a shade "
             f"{round(self._height, 3)}cm tall and "
@@ -275,6 +284,12 @@ class Seed(Flower):
     ) -> None:
         super().__init__(type, height, age, color, in_bloom, delta=delta)
         self._seed_count = seed_count
+
+    def __str__(self) -> str:
+        if self._in_bloom:
+            return f"{super().__str__()}, contains {self._seed_count} seeds"
+        else:
+            return str(super())
 
     def get_seed_count(self) -> int:
         return self._seed_count if self._in_bloom else 0

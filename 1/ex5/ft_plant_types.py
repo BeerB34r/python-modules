@@ -116,8 +116,17 @@ class Tree(Plant):
     def get_trunk_diameter(self) -> float:
         return self._trunk_diameter
 
-    def set_trunk_diameter(self, diameter: float) -> None:
-        self._trunk_diameter = diameter
+    def set_trunk_diameter(self, diameter: float) -> bool:
+        if diameter < 0:
+            print(
+                f"{self._plant.capitalize()}: "
+                "Error, height cannot be negative",
+                file=stderr,
+            )
+            return True
+        else:
+            self._trunk_diameter = diameter
+            return False
 
     def grow(self) -> None:
         super().grow()
